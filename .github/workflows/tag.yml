@@ -1,0 +1,39 @@
+name: Tag Workflow
+description: Workflow to create official tags
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    name: Create Git Tag
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Read Commit Message
+        id: version
+        shell: bash
+        env:
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+
+          VERSION="$(echo "$COMMIT_MSG" | grep -Eiom1 'Release v[0-9]+\.[0-9]+\.[0-9]+' || true)"
+          if [[ -n "$VERSION" ]]; then
+            echo "tag=${VERSION#* }" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create Tag
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ github.sha }}
+        run: |
+          gh api "repos/${{ github.repository }}/git/refs" \
+            -f ref="refs/tags/$TAG" \
+            -f sha="$SHA"
