@@ -1,0 +1,51 @@
+name: Build All
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+
+    outputs:
+      opencv-armv8: ${{ steps.filter.outputs.opencv-armv8 }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Detect changed files
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            opencv-armv8:
+              - 'recipes/opencv-armv8/**'
+              - 'profiles/host-linux-aarch64'
+              - '.github/workflows/build-opencv-armv8.yml'
+
+  opencv-armv8:
+    needs: changes
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.opencv-armv8 == 'true'
+
+    uses: ./.github/workflows/build-opencv-armv8.yml
+    with:
+      CONAN_USER: ${{ vars.CONAN_USER }}
+    secrets:
+      CONAN_PASS: ${{ secrets.CONAN_PASS }}
+
+  summary:
+    needs:
+      - opencv-armv8
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - run: echo "All builds completed."

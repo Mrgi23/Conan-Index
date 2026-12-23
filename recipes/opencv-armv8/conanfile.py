@@ -44,24 +44,24 @@ class ConanOpenCVArmv8(ConanFile):
 
   def system_requirements(self):
     Apt(self).install([
-      "libeigen3-dev",
-      "libjpeg-dev",
-      "libpng-dev",
-      "libtiff-dev",
-      "libwebp-dev",
-      "libopenexr-dev",
-      "libopenjp2-7-dev",
-      "libavif-dev",
       "libavcodec-dev",
       "libavformat-dev",
+      "libavif-dev",
       "libavutil-dev",
-      "libswscale-dev",
-      "libgstreamer1.0-dev",
+      "libeigen3-dev",
       "libgstreamer-plugins-base1.0-dev",
-      "libv4l-dev",
+      "libgstreamer1.0-dev",
       "libgtk-3-dev",
-      "libopenblas-dev",
+      "libjpeg-dev",
       "liblapacke-dev",
+      "libopenblas-dev",
+      "libopenexr-dev",
+      "libopenjp2-7-dev",
+      "libpng-dev",
+      "libswscale-dev",
+      "libtiff-dev",
+      "libv4l-dev",
+      "libwebp-dev"
     ])
 
   def source(self):

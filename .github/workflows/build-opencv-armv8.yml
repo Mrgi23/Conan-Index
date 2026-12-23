@@ -1,0 +1,107 @@
+name: Build OpenCV-armv8
+description: Workflow to build OpenCV-armv8
+
+on:
+  workflow_call:
+    inputs:
+      CONAN_USER:
+        required: true
+        type: string
+    secrets:
+      CONAN_PASS:
+        required: true
+
+jobs:
+  build:
+    name: Build OpenCV-armv8
+    runs-on: ubuntu-22.04-arm
+
+    container:
+      image: debian:trixie
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install Prerequisites
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y \
+            ca-certificates \
+            build-essential \
+            gcc-14 \
+            g++-14 \
+            python3 \
+            python3-venv \
+            python3-pip \
+            git \
+            ninja-build \
+            cmake \
+            pkg-config
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Verify Architecture
+        shell: bash
+        run: |
+          uname -m
+          test "$(uname -m)" = "aarch64"
+
+      - name: Install Conan
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/conan-venv"
+          "$RUNNER_TEMP/conan-venv/bin/pip" install "conan>=2.1,<3"
+          echo "$RUNNER_TEMP/conan-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Conan
+        shell: bash
+        run: |
+          conan profile detect --force
+          conan profile show \
+            -pr:h=profiles/host-linux-aarch64 \
+            -pr:b=profiles/host-linux-aarch64
+
+      - name: Authenticate Conan
+        shell: bash
+        run: |
+          conan remote add artifactory \
+            https://conan-upload.mrgi23.com/artifactory/api/conan/Conan-Index --force
+
+          conan remote login artifactory \
+            ${{ inputs.CONAN_USER }} -p ${{ secrets.CONAN_PASS }}
+
+      - name: Get Package Version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(conan inspect recipes/opencv-armv8 -f json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build Package
+        shell: bash
+        run: |
+          conan create recipes/opencv-armv8 \
+            --name=opencv-armv8 \
+            --version=${{ steps.version.outputs.version }} \
+            --user=mrgi \
+            --channel=release \
+            -pr:h=profiles/host-linux-aarch64 \
+            -pr:b=profiles/host-linux-aarch64 \
+            -c tools.system.package_manager:mode=install \
+            -c tools.system.package_manager:sudo=False \
+            -c tools.build:jobs=4 \
+            --build=missing
+
+      - name: Verify Package
+        shell: bash
+        run: |
+          conan list "opencv-armv8/${{ steps.version.outputs.version }}@mrgi/release:*"
+
+      - name: Upload Package
+        shell: bash
+        run: |
+          conan remove "opencv-armv8/${{ steps.version.outputs.version }}@mrgi/release" -r=artifactory --confirm
+          conan upload "opencv-armv8/${{ steps.version.outputs.version }}@mrgi/release" -r=artifactory --confirm
