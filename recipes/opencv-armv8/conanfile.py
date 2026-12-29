@@ -26,15 +26,6 @@ class ConanOpenCVArmv8(ConanFile):
   def layout(self):
     cmake_layout(self)
 
-  def build_system_requirements(self):
-    Apt(self).install([
-      "build-essential",
-      "cmake",
-      "ninja-build",
-      "git",
-      "pkg-config",
-    ])
-
   def system_requirements(self):
     Apt(self).install([
       "libavcodec-dev",

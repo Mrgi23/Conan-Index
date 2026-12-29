@@ -1,4 +1,24 @@
 
+<a name="v1.3.0"></a>
+## [v1.3.0](https://github.com/Mrgi23/Conan-Index/compare/v1.2.0...v1.3.0) (2026-12-29)
+
+### Features
+
+* Added Armadillo recipe
+
+### Bug Fixes
+
+* Removed build system requirements for OpenCV ARMv8
+
+### CI/CD Pipelines
+
+* Added Armadillo build workflow
+
+### Maintenance
+
+* Added changes log for the release v1.3.0
+
+
 <a name="v1.2.0"></a>
 ## [v1.2.0](https://github.com/Mrgi23/Conan-Index/compare/v1.1.0...v1.2.0) (2026-12-29)
 
