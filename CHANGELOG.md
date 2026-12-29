@@ -1,4 +1,24 @@
 
+<a name="v1.2.0"></a>
+## [v1.2.0](https://github.com/Mrgi23/Conan-Index/compare/v1.1.0...v1.2.0) (2026-12-29)
+
+### Features
+
+* Added LiquidDSP recipe
+
+### Bug Fixes
+
+* Updated OpenCV ARMv8 recipe and workflow for Ubuntu 24.04
+
+### CI/CD Pipelines
+
+* Added LiquidDSP build workflow
+
+### Maintenance
+
+* Added changes log for the release v1.2.0
+
+
 <a name="v1.1.0"></a>
 ## [v1.1.0](https://github.com/Mrgi23/Conan-Index/compare/v1.0.0...v1.1.0) (2026-12-23)
 

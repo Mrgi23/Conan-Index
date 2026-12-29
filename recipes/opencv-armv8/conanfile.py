@@ -13,13 +13,6 @@ class ConanOpenCVArmv8(ConanFile):
   package_type = "shared-library"
   settings = "os", "arch", "compiler", "build_type"
 
-  options = {
-    "shared": [True]
-  }
-  default_options = {
-    "shared": True
-  }
-
   def validate(self):
     if self.settings.os != "Linux":
       raise ConanInvalidConfiguration("OpenCV ARMv8 is only supported on Linux")
@@ -73,7 +66,7 @@ class ConanOpenCVArmv8(ConanFile):
     tc = CMakeToolchain(self)
 
     # Shared library setting
-    tc.variables["BUILD_SHARED_LIBS"] = bool(self.options.shared)
+    tc.variables["BUILD_SHARED_LIBS"] = True
     tc.variables["BUILD_opencv_world"] = True
 
     # Optimization settings
