@@ -3,8 +3,6 @@ from conan.errors import ConanInvalidConfiguration
 from conan.tools.cmake import CMake, CMakeDeps, CMakeToolchain, cmake_layout
 from conan.tools.scm import Git
 
-import os
-
 required_conan_version = ">=2.1"
 
 class ConanLiquidDsp(ConanFile):
@@ -27,9 +25,6 @@ class ConanLiquidDsp(ConanFile):
   def layout(self):
     cmake_layout(self)
 
-  def requirements(self):
-    self.requires("fftw/3.3.10")
-
   def source(self):
     git = Git(self)
     git.clone("https://github.com/jgaeddert/liquid-dsp.git", target=".")
@@ -44,20 +39,13 @@ class ConanLiquidDsp(ConanFile):
     tc.variables["ENABLE_SIMD"] = True
     tc.variables["ENABLE_LOGGING"] = True
     tc.variables["ENABLE_COLOR"] = True
-    tc.variables["FIND_FFTW"] = True
+    tc.variables["FIND_FFTW"] = False
 
     tc.variables["BUILD_EXAMPLES"] = False
     tc.variables["BUILD_AUTOTESTS"] = False
     tc.variables["BUILD_BENCHMARKS"] = False
     tc.variables["BUILD_SANDBOX"] = False
     tc.variables["BUILD_DOC"] = False
-
-    fftw = self.dependencies["fftw"]
-    fftw_libdir = os.path.join(
-      fftw.package_folder,
-      fftw.cpp_info.libdirs[0]
-    )
-    tc.variables["CMAKE_SHARED_LINKER_FLAGS"] = f"-L{fftw_libdir}"
 
     tc.generate()
     CMakeDeps(self).generate()
