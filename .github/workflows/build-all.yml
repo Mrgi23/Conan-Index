@@ -15,6 +15,7 @@ jobs:
 
     outputs:
       armadillo: ${{ steps.filter.outputs.armadillo }}
+      aubio: ${{ steps.filter.outputs.aubio }}
       liquid-dsp: ${{ steps.filter.outputs.liquid-dsp }}
       opencv-armv8: ${{ steps.filter.outputs.opencv-armv8 }}
 
@@ -31,6 +32,11 @@ jobs:
               - 'recipes/armadillo/**'
               - 'profiles/host-linux-x86_64'
               - '.github/workflows/build-armadillo.yml'
+
+            aubio:
+              - 'recipes/aubio/**'
+              - 'profiles/host-linux-x86_64'
+              - '.github/workflows/build-aubio.yml'
 
             liquid-dsp:
               - 'recipes/liquid-dsp/**'
@@ -49,6 +55,18 @@ jobs:
       needs.changes.outputs.armadillo == 'true'
 
     uses: ./.github/workflows/build-armadillo.yml
+    with:
+      CONAN_USER: ${{ vars.CONAN_USER }}
+    secrets:
+      CONAN_PASS: ${{ secrets.CONAN_PASS }}
+
+  aubio:
+    needs: changes
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.aubio == 'true'
+
+    uses: ./.github/workflows/build-aubio.yml
     with:
       CONAN_USER: ${{ vars.CONAN_USER }}
     secrets:
@@ -81,6 +99,7 @@ jobs:
   summary:
     needs:
       - armadillo
+      - aubio
       - liquid-dsp
       - opencv-armv8
     runs-on: ubuntu-latest
@@ -90,9 +109,11 @@ jobs:
         shell: bash
         run: |
           echo "Armadillo: ${{ needs.armadillo.result }}"
+          echo "Aubio: ${{ needs.aubio.result }}"
           echo "LiquidDSP: ${{ needs.liquid-dsp.result }}"
           echo "OpenCV ARMv8: ${{ needs.opencv-armv8.result }}"
           if [[ "${{ needs.armadillo.result }}" == "failure" ||
+                "${{ needs.aubio.result }}" == "failure" ||
                 "${{ needs.liquid-dsp.result }}" == "failure" ||
                 "${{ needs.opencv-armv8.result }}" == "failure" ]]; then
             exit 1
