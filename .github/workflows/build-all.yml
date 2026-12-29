@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     outputs:
+      liquid-dsp: ${{ steps.filter.outputs.liquid-dsp }}
       opencv-armv8: ${{ steps.filter.outputs.opencv-armv8 }}
 
     steps:
@@ -25,10 +26,27 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
+            liquid-dsp:
+              - 'recipes/liquid-dsp/**'
+              - 'profiles/host-linux-x86_64'
+              - '.github/workflows/build-liquid-dsp.yml'
+
             opencv-armv8:
               - 'recipes/opencv-armv8/**'
               - 'profiles/host-linux-aarch64'
               - '.github/workflows/build-opencv-armv8.yml'
+
+  liquid-dsp:
+    needs: changes
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.liquid-dsp == 'true'
+
+    uses: ./.github/workflows/build-liquid-dsp.yml
+    with:
+      CONAN_USER: ${{ vars.CONAN_USER }}
+    secrets:
+      CONAN_PASS: ${{ secrets.CONAN_PASS }}
 
   opencv-armv8:
     needs: changes
@@ -44,8 +62,18 @@ jobs:
 
   summary:
     needs:
+      - liquid-dsp
       - opencv-armv8
     runs-on: ubuntu-latest
     if: always()
     steps:
-      - run: echo "All builds completed."
+      - name: Summary
+        shell: bash
+        run: |
+          echo "LiquidDSP: ${{ needs.liquid-dsp.result }}"
+          echo "OpenCV-armv8: ${{ needs.opencv-armv8.result }}"
+          if [[ "${{ needs.liquid-dsp.result }}" == "failure" ||
+                "${{ needs.opencv-armv8.result }}" == "failure" ]]; then
+            exit 1
+          fi
+
