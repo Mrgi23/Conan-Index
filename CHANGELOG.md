@@ -1,4 +1,24 @@
 
+<a name="v1.4.0"></a>
+## [v1.4.0](https://github.com/Mrgi23/Conan-Index/compare/v1.3.0...v1.4.0) (2026-12-29)
+
+### Features
+
+* Added Aubio recipe
+
+### Bug Fixes
+
+* Removed requirements for LiquidDSP
+
+### CI/CD Pipelines
+
+* Added Aubio build workflow
+
+### Maintenance
+
+* Added changes log for the release v1.4.0
+
+
 <a name="v1.3.0"></a>
 ## [v1.3.0](https://github.com/Mrgi23/Conan-Index/compare/v1.2.0...v1.3.0) (2026-12-29)
 
