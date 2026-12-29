@@ -1,4 +1,17 @@
 
+<a name="v1.4.1"></a>
+## [v1.4.1](https://github.com/Mrgi23/Conan-Index/compare/v1.4.0...v1.4.1) (2026-12-29)
+
+### CI/CD Pipelines
+
+* Added reading version from file when creating tag
+
+### Maintenance
+
+* Added changes log for the release v1.4.1
+* Added version file
+
+
 <a name="v1.4.0"></a>
 ## [v1.4.0](https://github.com/Mrgi23/Conan-Index/compare/v1.3.0...v1.4.0) (2026-12-29)
 
