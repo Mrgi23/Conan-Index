@@ -14,6 +14,7 @@ jobs:
     runs-on: ubuntu-latest
 
     outputs:
+      armadillo: ${{ steps.filter.outputs.armadillo }}
       liquid-dsp: ${{ steps.filter.outputs.liquid-dsp }}
       opencv-armv8: ${{ steps.filter.outputs.opencv-armv8 }}
 
@@ -26,6 +27,11 @@ jobs:
         uses: dorny/paths-filter@v3
         with:
           filters: |
+            armadillo:
+              - 'recipes/armadillo/**'
+              - 'profiles/host-linux-x86_64'
+              - '.github/workflows/build-armadillo.yml'
+
             liquid-dsp:
               - 'recipes/liquid-dsp/**'
               - 'profiles/host-linux-x86_64'
@@ -35,6 +41,18 @@ jobs:
               - 'recipes/opencv-armv8/**'
               - 'profiles/host-linux-aarch64'
               - '.github/workflows/build-opencv-armv8.yml'
+
+  armadillo:
+    needs: changes
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.armadillo == 'true'
+
+    uses: ./.github/workflows/build-armadillo.yml
+    with:
+      CONAN_USER: ${{ vars.CONAN_USER }}
+    secrets:
+      CONAN_PASS: ${{ secrets.CONAN_PASS }}
 
   liquid-dsp:
     needs: changes
@@ -62,6 +80,7 @@ jobs:
 
   summary:
     needs:
+      - armadillo
       - liquid-dsp
       - opencv-armv8
     runs-on: ubuntu-latest
@@ -70,10 +89,11 @@ jobs:
       - name: Summary
         shell: bash
         run: |
+          echo "Armadillo: ${{ needs.armadillo.result }}"
           echo "LiquidDSP: ${{ needs.liquid-dsp.result }}"
-          echo "OpenCV-armv8: ${{ needs.opencv-armv8.result }}"
-          if [[ "${{ needs.liquid-dsp.result }}" == "failure" ||
+          echo "OpenCV ARMv8: ${{ needs.opencv-armv8.result }}"
+          if [[ "${{ needs.armadillo.result }}" == "failure" ||
+                "${{ needs.liquid-dsp.result }}" == "failure" ||
                 "${{ needs.opencv-armv8.result }}" == "failure" ]]; then
             exit 1
           fi
-
