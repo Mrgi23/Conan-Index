@@ -14,7 +14,7 @@ on:
 jobs:
   build:
     name: Build OpenCV-armv8
-    runs-on: ubuntu-22.04-arm
+    runs-on: ubuntu-24.04-arm
 
     container:
       image: debian:trixie
@@ -93,7 +93,7 @@ jobs:
             -c tools.system.package_manager:mode=install \
             -c tools.system.package_manager:sudo=False \
             -c tools.build:jobs=4 \
-            --build=missing
+            --build="opencv-armv8/*"
 
       - name: Verify Package
         shell: bash
