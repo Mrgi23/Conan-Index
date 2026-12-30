@@ -1,4 +1,20 @@
 
+<a name="v1.5.0"></a>
+## [v1.5.0](https://github.com/Mrgi23/Conan-Index/compare/v1.4.1...v1.5.0) (2026-12-30)
+
+### Features
+
+* Added LibTorch recipe
+
+### CI/CD Pipelines
+
+* Added LibTorch build workflow
+
+### Maintenance
+
+* Added changes log for the release v1.5.0
+
+
 <a name="v1.4.1"></a>
 ## [v1.4.1](https://github.com/Mrgi23/Conan-Index/compare/v1.4.0...v1.4.1) (2026-12-29)
 
