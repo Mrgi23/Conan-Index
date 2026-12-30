@@ -16,6 +16,7 @@ jobs:
     outputs:
       armadillo: ${{ steps.filter.outputs.armadillo }}
       aubio: ${{ steps.filter.outputs.aubio }}
+      libtorch: ${{ steps.filter.outputs.libtorch }}
       liquid-dsp: ${{ steps.filter.outputs.liquid-dsp }}
       opencv-armv8: ${{ steps.filter.outputs.opencv-armv8 }}
 
@@ -37,6 +38,11 @@ jobs:
               - 'recipes/aubio/**'
               - 'profiles/host-linux-x86_64'
               - '.github/workflows/build-aubio.yml'
+
+            libtorch:
+              - 'recipes/libtorch/**'
+              - 'profiles/host-linux-x86_64'
+              - '.github/workflows/build-libtorch.yml'
 
             liquid-dsp:
               - 'recipes/liquid-dsp/**'
@@ -72,6 +78,18 @@ jobs:
     secrets:
       CONAN_PASS: ${{ secrets.CONAN_PASS }}
 
+  libtorch:
+    needs: changes
+    if: |
+      github.event_name == 'workflow_dispatch' ||
+      needs.changes.outputs.libtorch == 'true'
+
+    uses: ./.github/workflows/build-libtorch.yml
+    with:
+      CONAN_USER: ${{ vars.CONAN_USER }}
+    secrets:
+      CONAN_PASS: ${{ secrets.CONAN_PASS }}
+
   liquid-dsp:
     needs: changes
     if: |
@@ -100,6 +118,7 @@ jobs:
     needs:
       - armadillo
       - aubio
+      - libtorch
       - liquid-dsp
       - opencv-armv8
     runs-on: ubuntu-latest
@@ -110,10 +129,12 @@ jobs:
         run: |
           echo "Armadillo: ${{ needs.armadillo.result }}"
           echo "Aubio: ${{ needs.aubio.result }}"
+          echo "LibTorch ${{ needs.libtorch.result }}"
           echo "LiquidDSP: ${{ needs.liquid-dsp.result }}"
           echo "OpenCV ARMv8: ${{ needs.opencv-armv8.result }}"
           if [[ "${{ needs.armadillo.result }}" == "failure" ||
                 "${{ needs.aubio.result }}" == "failure" ||
+                "${{ needs.libtorch.result }}" == "failure" ||
                 "${{ needs.liquid-dsp.result }}" == "failure" ||
                 "${{ needs.opencv-armv8.result }}" == "failure" ]]; then
             exit 1

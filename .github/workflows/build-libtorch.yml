@@ -1,0 +1,113 @@
+name: Build LibTorch
+description: Workflow to build LibTorch
+
+on:
+  workflow_call:
+    inputs:
+      CONAN_USER:
+        required: true
+        type: string
+    secrets:
+      CONAN_PASS:
+        required: true
+
+jobs:
+  build:
+    name: Build LibTorch
+    runs-on: self-hosted
+
+    container:
+      image: ubuntu:26.04
+      options: --user root
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install Prerequisites
+        shell: bash
+        run: |
+          apt-get update
+          apt-get install -y \
+            ca-certificates \
+            cmake \
+            build-essential \
+            g++-14 \
+            gcc-14 \
+            git \
+            ninja-build \
+            pkg-config \
+            python3 \
+            python3-venv \
+            python3-pip \
+            python3-numpy \
+            python3-packaging \
+            python3-typing-extensions \
+            python3-yaml \
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Verify Architecture
+        shell: bash
+        run: |
+          uname -m
+          test "$(uname -m)" = "x86_64"
+
+      - name: Install Conan
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/conan-venv"
+          "$RUNNER_TEMP/conan-venv/bin/pip" install "conan>=2.1,<3"
+          echo "$RUNNER_TEMP/conan-venv/bin" >> "$GITHUB_PATH"
+
+      - name: Configure Conan
+        shell: bash
+        run: |
+          conan profile detect --force
+          conan profile show \
+            -pr:h=profiles/host-linux-x86_64 \
+            -pr:b=profiles/host-linux-x86_64
+
+      - name: Authenticate Conan
+        shell: bash
+        run: |
+          conan remote add artifactory \
+            https://conan-upload.mrgi23.com/artifactory/api/conan/Conan-Index --force
+
+          conan remote login artifactory \
+            ${{ inputs.CONAN_USER }} -p ${{ secrets.CONAN_PASS }}
+
+      - name: Get Package Version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(conan inspect recipes/libtorch -f json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build Package
+        shell: bash
+        run: |
+          conan create recipes/libtorch \
+            --name=libtorch \
+            --version=${{ steps.version.outputs.version }} \
+            --user=mrgi \
+            --channel=release \
+            -pr:h=profiles/host-linux-x86_64 \
+            -pr:b=profiles/host-linux-x86_64 \
+            -c tools.system.package_manager:mode=install \
+            -c tools.system.package_manager:sudo=False \
+            -c tools.build:jobs=12 \
+            --build=missing \
+            --build="libtorch/*"
+
+      - name: Verify Package
+        shell: bash
+        run: |
+          conan list "libtorch/${{ steps.version.outputs.version }}@mrgi/release:*"
+
+      - name: Upload Package
+        shell: bash
+        run: |
+          conan remove "libtorch/${{ steps.version.outputs.version }}@mrgi/release" -r=artifactory --confirm
+          conan upload "libtorch/${{ steps.version.outputs.version }}@mrgi/release" -r=artifactory --confirm
